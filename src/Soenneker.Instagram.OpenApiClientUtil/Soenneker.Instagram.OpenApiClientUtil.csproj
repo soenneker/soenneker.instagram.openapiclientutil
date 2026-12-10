@@ -50,7 +50,7 @@
         <PackageReference Include="Soenneker.Utils.AsyncSingleton" Version="11.0.914" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Soenneker.Instagram.HttpClients" Version="11.0.82" />
+        <PackageReference Include="Soenneker.Instagram.HttpClients" Version="11.0.83" />
         <PackageReference Include="Soenneker.Instagram.OpenApiClient" Version="11.0.103" />
     </ItemGroup>
 </Project>

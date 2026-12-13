@@ -19,18 +19,19 @@ public sealed class InstagramOpenApiClientUtil : IInstagramOpenApiClientUtil
 
     public InstagramOpenApiClientUtil(IInstagramOpenApiHttpClient httpClientUtil, IConfiguration configuration)
     {
-        _client = new AsyncSingleton<InstagramOpenApiClient>(async token =>
+        _client = new AsyncSingleton<InstagramOpenApiClient>((httpClientUtil, configuration), static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var (clientProvider, config) = ((IInstagramOpenApiHttpClient, IConfiguration))state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var apiKey = configuration.GetStringStrict("Instagram:AccessToken");
-            string authHeaderName = configuration["Instagram:AuthHeaderName"] ?? "Authorization";
-            string authHeaderValueTemplate = configuration["Instagram:AuthHeaderValueTemplate"] ?? "Bearer {token}";
+            var apiKey = config.GetStringStrict("Instagram:AccessToken");
+            string authHeaderName = config["Instagram:AuthHeaderName"] ?? "Authorization";
+            string authHeaderValueTemplate = config["Instagram:AuthHeaderValueTemplate"] ?? "Bearer {token}";
             string authHeaderValue = authHeaderValueTemplate.Replace("{token}", apiKey, StringComparison.Ordinal);
 
             var requestAdapter = new HttpClientRequestAdapter(new GenericAuthenticationProvider(headerName: authHeaderName, headerValue: authHeaderValue),
                 httpClient: httpClient);
-            string? baseUrl = configuration["Instagram:ClientBaseUrl"];
+            string? baseUrl = config["Instagram:ClientBaseUrl"];
             if (!string.IsNullOrWhiteSpace(baseUrl)) requestAdapter.BaseUrl = baseUrl;
 
             return new InstagramOpenApiClient(requestAdapter);
